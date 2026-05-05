@@ -1,20 +1,43 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+# 🌿 Mộc Chanh - Nature's Specialties
 
-First, run the development server:
+The project for the Mộc Chanh e-commerce platform—a brand dedicated to providing cereals, nutritious nuts, and natural specialties. 
 
+This project heavily focuses on User Experience (UX) and performance optimization (Core Web Vitals), delivering a rustic yet modern user interface.
+
+## 🚀 Technologies Used
+
+- **Framework:** Next.js (React)
+- **Styling:** Tailwind CSS
+- **Package Manager:** pnpm
+- **Assets Optimization:** Next/Image (Optimized for LCP, automatic image compression and formatting)
+
+## 🛠️ Getting Started (Local Development)
+
+Make sure you have Node.js and `pnpm` installed on your local machine.
+
+**Step 1:** Clone the repository:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/st-trangdao2/moc-chanh-nextjs.git
+cd moc-chanh-nextjs
 ```
 
+**Step 2:** Install dependencies:
+```bash
+pnpm install
+```
+
+**Step 3:** Start the development server:
+```bash
+pnpm dev
+```
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+## 📝 Development Notes
+- Integrated the Auth UI featuring an olive green theme (`#6B8E23`).
+- Fully resolved LCP (Largest Contentful Paint) and Aspect Ratio warnings from the Next.js Image Component.
+
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

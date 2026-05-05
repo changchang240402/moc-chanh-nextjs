@@ -1,0 +1,73 @@
+@import url('https://api.fontshare.com/v2/css?f[]=general-sans@700&f[]=satoshi@400,500,600&display=swap');
+
+:root {
+  --cream-white: #FAF7F2;
+  --milk-white: #F5F0E8;
+  --sage-green: #87A878;
+  --forest-green: #2D5A27;
+  --earthy-tan: #C8A96E;
+  --pale-moss: #B5C4A1;
+  --soft-pale-moss: #EEF2E8;
+  --input-border: #D4DDC8;
+}
+
+body {
+  font-family: 'Satoshi', sans-serif;
+  color: #3D3D3D;
+}
+
+h1 {
+  font-family: 'General Sans', sans-serif;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-18px) rotate(2deg); }
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+.animate-float {
+  animation: float 5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.animate-float-slow {
+  animation: float 6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.animate-float-fast {
+  animation: float 4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.animate-sway {
+  animation: sway 4s ease-in-out infinite;
+}
+
+.dot-pattern {
+  background-image: radial-gradient(#D4DDC8 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  opacity: 0.2;
+}
+
+.botanical-shadow {
+  box-shadow: 0 8px 24px rgba(45, 90, 39, 0.12);
+}
+
+.kawaii-eye {
+  width: 4px;
+  height: 4px;
+  background-color: var(--cream-white);
+  border-radius: 50%;
+  position: absolute;
+}
+
+.kawaii-smile {
+  width: 10px;
+  height: 5px;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.8);
+  border-radius: 0 0 10px 10px;
+  position: absolute;
+}
