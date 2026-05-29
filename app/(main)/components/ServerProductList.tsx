@@ -27,6 +27,7 @@ export async function ServerProductList({ limit = 8, category }: ServerProductLi
           {/* Product Image Placeholder */}
           <div className="w-full h-48 bg-linear-to-br from-(--soft-pale-moss) to-(--cream-white) flex items-center justify-center relative overflow-hidden">
             <div className="text-center">
+              <div className="absolute right-4 top-4 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-[--sage-green]">{product.category}</div>
               <div className="text-4xl mb-2">🌿</div>
               <p className="text-xs text-(--sage-green) font-medium">{product.category}</p>
             </div>

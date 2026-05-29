@@ -1,13 +1,15 @@
 "use client"
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { login } from "@/lib/actions/auth";
 import "../../themes/botanical.css";
 import { LeftIllustrationSide, SocialLoginButtons, TrustBadges} from "../components/IllustrationSide";
 
-
-export default function LoginPage() {
+function LoginContent() {
+  const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -18,6 +20,9 @@ export default function LoginPage() {
     setError(null);
 
     const formData = new FormData(e.currentTarget);
+    if (redirect) {
+      formData.append("redirect", redirect);
+    }
     const result = await login(formData);
 
     if (!result.success) {
@@ -139,5 +144,13 @@ export default function LoginPage() {
           </div>
         </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Đang tải...</div>}>
+      <LoginContent />
+    </Suspense>
   );
 }

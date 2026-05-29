@@ -1,16 +1,19 @@
 "use client"
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { register } from "@/lib/actions/auth";
 import "../../themes/botanical.css";
 import { LeftIllustrationSide, SocialLoginButtons, TrustBadges} from "../components/IllustrationSide";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -23,6 +26,10 @@ export default function RegisterPage() {
 
     if (result.success) {
       setMessage(result.message ?? "Đăng ký thành công!");
+      // Redirect to login after 1.5 seconds
+      setTimeout(() => {
+        router.push("/login");
+      }, 1500);
     } else {
       setError(result.error);
     }
@@ -111,6 +118,31 @@ export default function RegisterPage() {
                     className="absolute inset-y-0 right-0 pr-4 flex items-center text-[#9CA3AF] text-lg hover:text-(--sage-green) transition-colors"
                   >
                     {showPassword ? "👁️" : "🙈"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Confirm Password */}
+              <div className="space-y-2">
+                <label htmlFor="confirmPassword" className="block text-xs font-semibold text-(--forest-green) uppercase tracking-wider">Xác nhận mật khẩu</label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-(--sage-green) text-lg">
+                    🔐
+                  </span>
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    required
+                    placeholder="••••••••"
+                    className="w-full h-12 pl-11 pr-11 bg-white border border-(--input-border) rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-(--sage-green) focus:border-transparent transition-all placeholder:text-gray-300"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-[#9CA3AF] text-lg hover:text-(--sage-green) transition-colors"
+                  >
+                    {showConfirmPassword ? "👁️" : "🙈"}
                   </button>
                 </div>
               </div>

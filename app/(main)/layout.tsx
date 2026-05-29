@@ -1,16 +1,77 @@
 'use client'
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import "../themes/botanical.css";
 import Image from "next/image";
+import { createClient } from "@/lib/supabase/client";
 
 export default function MainLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [user, setUser] = useState<{ id: string; email: string } | null>(null);
+  const [userRole, setUserRole] = useState<number | null>(null);
+  const [cartCount, setCartCount] = useState(0);
+  const [ordersCount, setOrdersCount] = useState(0);
+
+  const getBadgeCount = (count: number) => (count > 99 ? '+99' : count);
+
+  useEffect(() => {
+    const checkUser = async () => {
+      try {
+        const supabase = createClient();
+        
+        // Get current user
+        const { data: { user: authUser } } = await supabase.auth.getUser();
+        if (authUser) {
+          setUser({ id: authUser.id, email: authUser.email || '' });
+
+          // Get user role if logged in
+          const { data: userData } = await supabase
+            .from('users')
+            .select('role')
+            .eq('id', authUser.id)
+            .single();
+          setUserRole(userData?.role ?? 0);
+
+          // Get cart items count
+          const { count: cartItemsCount } = await supabase
+            .from('cart_items')
+            .select('*', { count: 'exact', head: true })
+            .eq('user_id', authUser.id);
+          setCartCount(cartItemsCount || 0);
+
+          // Get orders count
+          const { count: ordersItemsCount } = await supabase
+            .from('orders')
+            .select('*', { count: 'exact', head: true })
+            .eq('user_id', authUser.id);
+          setOrdersCount(ordersItemsCount || 0);
+        }
+      } catch (error) {
+        console.error('Failed to check user:', error);
+      }
+    };
+
+    checkUser();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      setUser(null);
+      setUserRole(null);
+      router.push('/login');
+    } catch (error) {
+      console.error('Failed to logout:', error);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-(--cream-white) flex flex-col">
@@ -32,29 +93,93 @@ export default function MainLayout({
                 Trang Chủ
               </Link>
               <Link
-                href="/home/products"
+                href="/products"
                 className="text-sm font-medium text-(--sage-green) hover:text-(--forest-green) transition-colors"
               >
                 Sản Phẩm
               </Link>
               <Link
-                href="/home/about"
+                href="/about"
                 className="text-sm font-medium text-(--sage-green) hover:text-(--forest-green) transition-colors"
               >
                 Về Chúng Tôi
               </Link>
-              <Link
-                href="/login"
-                className="text-sm font-medium text-(--sage-green) hover:text-(--forest-green) transition-colors"
-              >
-                Đăng Nhập
-              </Link>
-              <Link
-                href="/register"
-                className="text-sm font-medium px-4 py-2 bg-(--forest-green) text-white rounded-lg hover:bg-(--sage-green) transition-colors"
-              >
-                Đăng Ký
-              </Link>
+
+              {/* Logged-in specific menu */}
+              {user ? (
+                <>
+                  {/* Customer features (role = 0) */}
+                  {userRole === 0 && (
+                    <>
+                      <div className="relative inline-block">
+                        <Link
+                          href="/cart"
+                          className="text-sm font-medium text-(--sage-green) hover:text-(--forest-green) transition-colors"
+                        >
+                          🛒 Giỏ hàng
+                        </Link>
+                        {cartCount > 0 && (
+                          <span className="absolute -top-2 -right-4 bg-(--forest-green) text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                            {getBadgeCount(cartCount)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="relative inline-block">
+                        <Link
+                          href="/orders"
+                          className="text-sm font-medium text-(--sage-green) hover:text-(--forest-green) transition-colors"
+                        >
+                          📦 Đơn hàng
+                        </Link>
+                        {ordersCount > 0 && (
+                          <span className="absolute -top-2 -right-4 bg-(--forest-green) text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                            {getBadgeCount(ordersCount)}
+                          </span>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {/* Admin features (role = 1 or 2) */}
+                  {userRole !== null && userRole >= 1 && (
+                    <Link
+                      href="/admin"
+                      className="text-sm font-medium text-(--sage-green) hover:text-(--forest-green) transition-colors"
+                    >
+                      ⚙️ Quản lý
+                    </Link>
+                  )}
+
+                  {/* Profile & Logout */}
+                  <Link
+                    href="/profile"
+                    className="text-sm font-medium px-4 py-2 bg-(--soft-pale-moss) text-(--forest-green) rounded-lg hover:bg-(--sage-green) transition-colors"
+                  >
+                    👤 Hồ sơ
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="text-sm font-medium px-4 py-2 bg-(--forest-green) text-white rounded-lg hover:bg-red-600 transition-colors"
+                  >
+                    🚪 Đăng xuất
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="text-sm font-medium text-(--sage-green) hover:text-(--forest-green) transition-colors"
+                  >
+                    Đăng Nhập
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="text-sm font-medium px-4 py-2 bg-(--forest-green) text-white rounded-lg hover:bg-(--sage-green) transition-colors"
+                  >
+                    Đăng Ký
+                  </Link>
+                </>
+              )}
             </div>
 
             {/* Mobile Menu Button */}
@@ -88,29 +213,93 @@ export default function MainLayout({
                 Trang Chủ
               </Link>
               <Link
-                href="/home/products"
+                href="/products"
                 className="block px-4 py-2 text-sm font-medium text-(--sage-green) hover:bg-(--soft-pale-moss) rounded-lg transition-colors"
               >
                 Sản Phẩm
               </Link>
               <Link
-                href="/home/about"
+                href="/about"
                 className="block px-4 py-2 text-sm font-medium text-(--sage-green) hover:bg-(--soft-pale-moss) rounded-lg transition-colors"
               >
                 Về Chúng Tôi
               </Link>
-              <Link
-                href="/login"
-                className="block px-4 py-2 text-sm font-medium text-(--sage-green) hover:bg-(--soft-pale-moss) rounded-lg transition-colors"
-              >
-                Đăng Nhập
-              </Link>
-              <Link
-                href="/register"
-                className="block px-4 py-2 text-sm font-medium text-white bg-(--forest-green) hover:bg-(--sage-green) rounded-lg transition-colors"
-              >
-                Đăng Ký
-              </Link>
+
+              {/* Logged-in specific menu */}
+              {user ? (
+                <>
+                  {/* Customer features (role = 0) */}
+                  {userRole === 0 && (
+                    <>
+                      <div className="relative">
+                        <Link
+                          href="/cart"
+                          className="block px-4 py-2 text-sm font-medium text-(--sage-green) hover:bg-(--soft-pale-moss) rounded-lg transition-colors"
+                        >
+                          🛒 Giỏ hàng
+                        </Link>
+                        {cartCount > 0 && (
+                          <span className="absolute top-1 right-2 bg-(--forest-green) text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                            {getBadgeCount(cartCount)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="relative">
+                        <Link
+                          href="/orders"
+                          className="block px-4 py-2 text-sm font-medium text-(--sage-green) hover:bg-(--soft-pale-moss) rounded-lg transition-colors"
+                        >
+                          📦 Đơn hàng
+                        </Link>
+                        {ordersCount > 0 && (
+                          <span className="absolute top-1 right-2 bg-(--forest-green) text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                            {getBadgeCount(ordersCount)}
+                          </span>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {/* Admin features (role = 1 or 2) */}
+                  {userRole !== null && userRole >= 1 && (
+                    <Link
+                      href="/admin"
+                      className="block px-4 py-2 text-sm font-medium text-(--sage-green) hover:bg-(--soft-pale-moss) rounded-lg transition-colors"
+                    >
+                      ⚙️ Quản lý
+                    </Link>
+                  )}
+
+                  {/* Profile & Logout */}
+                  <Link
+                    href="/profile"
+                    className="block px-4 py-2 text-sm font-medium text-(--sage-green) hover:bg-(--soft-pale-moss) rounded-lg transition-colors"
+                  >
+                    👤 Hồ sơ
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="block w-full text-left px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+                  >
+                    🚪 Đăng xuất
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="block px-4 py-2 text-sm font-medium text-(--sage-green) hover:bg-(--soft-pale-moss) rounded-lg transition-colors"
+                  >
+                    Đăng Nhập
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="block px-4 py-2 text-sm font-medium text-white bg-(--forest-green) hover:bg-(--sage-green) rounded-lg transition-colors"
+                  >
+                    Đăng Ký
+                  </Link>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -145,8 +334,8 @@ export default function MainLayout({
               <h3 className="text-lg font-bold mb-4">Công Ty</h3>
               <ul className="space-y-2 text-sm opacity-80">
                 <li><Link href="/home" className="hover:opacity-100 transition-opacity">Trang Chủ</Link></li>
-                <li><Link href="/home/products" className="hover:opacity-100 transition-opacity">Sản Phẩm</Link></li>
-                <li><Link href="/home/about" className="hover:opacity-100 transition-opacity">Về Chúng Tôi</Link></li>
+                <li><Link href="/products" className="hover:opacity-100 transition-opacity">Sản Phẩm</Link></li>
+                <li><Link href="/about" className="hover:opacity-100 transition-opacity">Về Chúng Tôi</Link></li>
                 <li><a href="#" className="hover:opacity-100 transition-opacity">Liên Hệ</a></li>
               </ul>
             </div>

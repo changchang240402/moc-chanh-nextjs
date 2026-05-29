@@ -35,9 +35,9 @@ export function Navigation() {
               Trang Chủ
             </Link>
             <Link
-              href="/home/about"
+              href="/about"
               className={`font-semibold transition-colors ${
-                isActive('/home/about')
+                isActive('/about')
                   ? 'text-(--forest-green)'
                   : 'text-gray-600 hover:text-(--sage-green)'
               }`}
@@ -45,9 +45,9 @@ export function Navigation() {
               Về Chúng Tôi
             </Link>
             <Link
-              href="/home/products"
+              href="/products"
               className={`font-semibold transition-colors ${
-                isActive('/home/products')
+                isActive('/products')
                   ? 'text-(--forest-green)'
                   : 'text-gray-600 hover:text-(--sage-green)'
               }`}
@@ -105,14 +105,14 @@ export function Navigation() {
               Trang Chủ
             </Link>
             <Link
-              href="/home/about"
+              href="/about"
               className="block px-4 py-2 text-(--forest-green) font-semibold hover:bg-(--soft-pale-moss) rounded-lg transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >
               Về Chúng Tôi
             </Link>
             <Link
-              href="/home/products"
+              href="/products"
               className="block px-4 py-2 text-(--forest-green) font-semibold hover:bg-(--soft-pale-moss) rounded-lg transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >

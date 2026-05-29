@@ -1,4 +1,5 @@
 import { type Product } from '@/lib/mockData';
+import Image from 'next/image';
 
 interface ProductGridProps {
   products: Product[];
@@ -16,7 +17,7 @@ export function ProductGrid({ products }: ProductGridProps) {
           Hãy thử tìm kiếm hoặc lọc lại danh mục để xem các sản phẩm khác.
         </p>
         <a
-          href="/home/products"
+          href="/products"
           className="inline-block px-6 py-2 bg-(--forest-green) text-white font-semibold rounded-lg hover:bg-(--sage-green) transition-colors"
         >
           Xem Tất Cả Sản Phẩm
@@ -35,12 +36,8 @@ export function ProductGrid({ products }: ProductGridProps) {
           {/* Product Image */}
           <div className="w-full h-48 bg-linear-to-br from-(--soft-pale-moss) to-(--cream-white) flex items-center justify-center relative overflow-hidden group-hover:from-(--sage-green) group-hover:to-(--soft-pale-moss) transition-colors">
             <div className="text-center">
-              <div className="text-5xl mb-2 group-hover:scale-110 transition-transform">
-                {getCategoryIcon(product.category)}
-              </div>
-              <p className="text-xs text-(--forest-green) font-medium">
-                {getCategoryName(product.category)}
-              </p>
+              <div className="absolute right-4 top-4 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-[--sage-green]">{getCategoryIcon(product.category)}</div>
+              <Image src="/image/icon/facebook.png" alt="Facebook" width={24} height={24} />
             </div>
           </div>
 

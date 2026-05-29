@@ -1,159 +1,171 @@
 import { Suspense } from 'react';
-import { ServerProductList } from '../components/ServerProductList';
-import { ClientProductList } from '../components/ClientProductList';
+import Link from 'next/link';
+import { listProductsAction } from '@/lib/actions/product';
+import { listCategoriesAction } from '@/lib/actions/category';
+import { Skeleton, ProductCardSkeleton } from '@/components/ui/Skeleton';
+import { ProductCard } from '@/components/products/ProductCard';
+import { ImageCarousel } from '../components/ImageCarousel';
+import { BenefitsComponents, CTAComponents} from '../../components/Component';
+import { CategoriesCarousel } from '../components/CategoriesCarousel';
+
+async function FeaturedProducts() {
+  const result = await listProductsAction({ limit: 8 });
+  
+  if (!result.success || !result.data) {
+    return <div className="text-center text-red-600">Lỗi tải sản phẩm</div>;
+  }
+
+  const { products } = result.data;
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {products.map((product: Record<string, unknown>) => (
+        <Link
+          key={String(product.id)}
+          href={`/products/${String(product.slug)}`}
+        >
+          <ProductCard
+            productId={String(product.id)}
+            name={String(product.name)}
+            price={Number(product.price)}
+            salePrice={product.sale_price ? Number(product.sale_price) : undefined}
+            image={Array.isArray(product.images) && product.images.length > 0 
+              ? String(product.images[0]) 
+              : 'https://via.placeholder.com/300x300'}
+            rating={Number(product.rating) || 0}
+            reviewCount={Number(product.reviewCount) || 0}
+            stockQuantity={Number(product.stock_quantity)}
+            category={String(product.category_name)}
+          />
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+async function CategoriesSection() {
+  const result = await listCategoriesAction({});
+  
+  if (!result.success || !result.data) {
+    return null;
+  }
+
+  const { categories } = result.data;
+
+  return (
+    <CategoriesCarousel 
+      categories={categories.map((cat: Record<string, unknown>) => ({
+        id: String(cat.id),
+        name: String(cat.name),
+        slug: String(cat.slug),
+        image_url: cat.image_url ? String(cat.image_url) : undefined,
+        description: cat.description ? String(cat.description) : undefined,
+      }))} 
+    />
+  );
+}
 
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-(--cream-white)">
+      
       {/* Hero Section */}
-      <section className="relative py-16 px-4 md:px-8 lg:px-16 bg-linear-to-r from-(--soft-pale-moss) via-(--cream-white) to-(--soft-pale-moss)">
-        <div className="max-w-6xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-(--forest-green) mb-4">
-            Dinh Dưỡng Từ Thiên Nhiên
-          </h1>
-          <p className="text-lg text-gray-600 mb-8 max-w-3xl mx-auto">
-            Khám phá những sản phẩm thực phẩm dinh dưỡng và thức uống chức năng cao cấp, được chiết xuất tự nhiên để nâng cao sức khỏe và sức sống của bạn.
-          </p>
-          <div className="flex gap-4 justify-center flex-wrap">
-            <a href="/home/products" className="px-8 py-3 bg-(--forest-green) text-white font-semibold rounded-lg hover:bg-(--sage-green) transition-colors">
-              Khám Phá Ngay
-            </a>
-            <button className="px-8 py-3 bg-white border-2 border-(--sage-green) text-(--forest-green) font-semibold rounded-lg hover:bg-(--soft-pale-moss) transition-colors">
-              Tìm Hiểu Thêm
-            </button>
+      <section className="relative min-h-160 overflow-hidden bg-[linear-gradient(135deg,#FAF7F2_0%,#EEF2E8_55%,#F5F0E8_100%)]">
+        <div className="absolute inset-0 dot-pattern opacity-40"></div>
+        <div className="absolute -left-24 top-24 h-72 w-72 rounded-full bg-(--sage-green)/10 blur-3xl"></div>
+        <div className="absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-(--earthy-tan)/14 blur-3xl"></div>
+
+        <div className="relative mx-auto grid min-h-160 max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-20">
+          <div className="max-w-2xl text-center lg:text-left">
+            <div className="reveal inline-flex items-center gap-2 rounded-full border border-(--line-moss) bg-(--cream-white) px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-(--sage-green)">
+              🌿
+              Organic nutrition
+            </div>
+
+            <h1 className="reveal reveal-delay-1 mt-7 font-bold text-5xl tracking-tight text-(--forest-green) sm:text-6xl lg:text-[72px] lg:leading-[0.95]">
+              Dinh Dưỡng
+              <br className="hidden lg:block" /> Từ Thiên Nhiên
+            </h1>
+
+            <p className="reveal reveal-delay-2 mx-auto mt-6 max-w-xl text-base leading-8 text-(--sage-green) sm:text-lg lg:mx-0">
+              Khám phá các sản phẩm bột dinh dưỡng, trà thảo mộc, hạt ngũ cốc và thức uống chăm sóc sức khỏe được tuyển chọn từ nguồn nguyên liệu sạch, lành và thuần tự nhiên.
+            </p>
+
+            <div className="reveal reveal-delay-3 mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
+              <Link href="/products" className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-(--forest-green) px-7 text-sm font-bold text-white shadow-xl shadow-[#2D5A27]/20 transition-all hover:-translate-y-0.5 hover:bg-[#1E3D1A] sm:w-auto">
+                Khám Phá Ngay
+                →
+              </Link>
+              <a href="/about" className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-(--sage-green) bg-(--cream-white) px-7 text-sm font-bold text-(--forest-green) transition-all hover:-translate-y-0.5 hover:bg-white sm:w-auto">Tìm Hiểu Thêm</a>
+            </div>
+
+            <div className="mt-10 grid grid-cols-3 gap-3 rounded-[28px] bg-(--milk-white) p-3">
+              <div className="rounded-2xl bg-white/70 p-4 text-center">
+                <p className="font-bold text-2xl text-(--forest-green)">100%</p>
+                <p className="mt-1 text-xs font-medium text-(--sage-green)">Tự nhiên</p>
+              </div>
+              <div className="rounded-2xl bg-white/70 p-4 text-center">
+                <p className="font-bold text-2xl text-(--forest-green)">24h</p>
+                <p className="mt-1 text-xs font-medium text-(--sage-green)">Giao nhanh</p>
+              </div>
+              <div className="rounded-2xl bg-white/70 p-4 text-center">
+                <p className="font-bold text-2xl text-(--forest-green)">4.9</p>
+                <p className="mt-1 text-xs font-medium text-(--sage-green)">Đánh giá</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative hidden min-h-130 items-center justify-center lg:flex">
+            <ImageCarousel />
           </div>
         </div>
       </section>
 
-      {/* Featured Section - Server Side */}
-      <section className="py-16 px-4 md:px-8 lg:px-16">
+      {/* Featured Products */}
+      <section className="py-16 px-4 bg-bg-secondary">
         <div className="max-w-6xl mx-auto">
-          <div className="mb-8">
-            <h2 className="text-3xl font-bold text-(--forest-green) mb-2">
-              Sản Phẩm Nổi Bật (Server-Side Rendering)
-            </h2>
-            <p className="text-gray-600">
-              Những sản phẩm được tải từ server, cung cấp SEO tốt hơn và hiệu suất tối ưu.
-            </p>
+          <div className="mb-12">
+            <h2 className="text-4xl font-bold text-action mb-2 font-general-sans">Sản Phẩm Nổi Bật</h2>
+            <p className="text-text-muted">Những sản phẩm bán chạy được yêu thích nhất</p>
           </div>
-          <Suspense
-            fallback={
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {[...Array(8)].map((_, i) => (
-                  <div key={i} className="bg-white border border-(--input-border) rounded-2xl overflow-hidden animate-pulse">
-                    <div className="w-full h-48 bg-(--soft-pale-moss)"></div>
-                    <div className="p-5">
-                      <div className="h-4 bg-(--input-border) rounded mb-3"></div>
-                      <div className="h-4 bg-(--input-border) rounded mb-3"></div>
-                      <div className="h-4 bg-(--input-border) rounded w-2/3"></div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            }
-          >
-            <ServerProductList limit={8} />
+
+          <Suspense fallback={
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[...Array(8)].map((_, i) => (
+                <ProductCardSkeleton key={i} />
+              ))}
+            </div>
+          }>
+            <FeaturedProducts />
           </Suspense>
         </div>
       </section>
 
-      {/* Client-Side Section */}
-      <section className="py-16 px-4 md:px-8 lg:px-16 bg-(--soft-pale-moss)/30">
+      {/* Categories */}
+      <section className="py-16 px-4 bg-bg-primary">
         <div className="max-w-6xl mx-auto">
-          <div className="mb-8">
-            <h2 className="text-3xl font-bold text-(--forest-green) mb-2">
-              Sản Phẩm Được Tải Động (Client-Side Rendering)
-            </h2>
-            <p className="text-gray-600">
-              Những sản phẩm được tải từ phía client, cho phép tương tác ngay lập tức và cập nhật động mà không cần tải lại trang.
-            </p>
+          <div className="mb-12">
+            <h2 className="text-4xl font-bold text-action mb-2 font-general-sans">Danh Mục Sản Phẩm</h2>
+            <p className="text-text-muted">Tìm những loại sản phẩm phù hợp với bạn</p>
           </div>
-          <ClientProductList limit={8} />
-        </div>
-      </section>
 
-      {/* Category Highlights */}
-      <section className="py-16 px-4 md:px-8 lg:px-16">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold text-(--forest-green) mb-12 text-center">
-            Danh Mục Sản Phẩm
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            {[
-              { name: 'Thực Phẩm Bổ Sung', icon: '💊', color: 'from-blue-50' },
-              { name: 'Thức Uống Chức Năng', icon: '🥤', color: 'from-cyan-50' },
-              { name: 'Bột Dinh Dưỡng', icon: '🥄', color: 'from-yellow-50' },
-              { name: 'Trà Thảo Dược', icon: '🍵', color: 'from-green-50' },
-              { name: 'Các Loại Khác', icon: '🌿', color: 'from-emerald-50' },
-            ].map((category, idx) => (
-              <button
-                key={idx}
-                className={`p-6 rounded-xl bg-linear-to-br ${category.color} to-white border-2 border-(--input-border) hover:border-(--sage-green) transition-all hover:shadow-md transform hover:-translate-y-1`}
-              >
-                <div className="text-4xl mb-3">{category.icon}</div>
-                <p className="font-semibold text-(--forest-green) text-sm md:text-base">
-                  {category.name}
-                </p>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Benefits Section */}
-      <section className="py-16 px-4 md:px-8 lg:px-16 bg-linear-to-r from-(--soft-pale-moss) to-(--cream-white)">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold text-(--forest-green) mb-12 text-center">
-            Tại Sao Chọn Chúng Tôi?
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                title: '100% Tự Nhiên',
-                description: 'Tất cả sản phẩm được chiết xuất từ nguồn tự nhiên thuần chất, không hóa chất tổng hợp.',
-                icon: '🌿',
-              },
-              {
-                title: 'Chứng Nhận Chất Lượng',
-                description: 'Sản phẩm được kiểm định và chứng nhận bởi các tổ chức quốc tế uy tín.',
-                icon: '✓',
-              },
-              {
-                title: 'Sức Khỏe & Sức Sống',
-                description: 'Hỗ trợ toàn diện sức khỏe, miễn dịch, năng lượng và chất lượng cuộc sống.',
-                icon: '💪',
-              },
-            ].map((benefit, idx) => (
-              <div key={idx} className="text-center">
-                <div className="text-5xl mb-4">{benefit.icon}</div>
-                <h3 className="text-xl font-bold text-(--forest-green) mb-3">
-                  {benefit.title}
-                </h3>
-                <p className="text-gray-600 leading-relaxed">
-                  {benefit.description}
-                </p>
-              </div>
-            ))}
-          </div>
+          <Suspense fallback={
+            <div className="grid grid-cols-4 gap-6">
+              {[...Array(4)].map((_, i) => (
+                <Skeleton key={i} className="h-64" />
+              ))}
+            </div>
+          }>
+            <CategoriesSection />
+          </Suspense>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 px-4 md:px-8 lg:px-16 bg-(--forest-green) text-white">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-4xl font-bold mb-4">
-            Bắt Đầu Hành Trình Sức Khỏe Của Bạn Ngay Hôm Nay
-          </h2>
-          <p className="text-lg mb-8 opacity-90">
-            Hãy khám phá các sản phẩm chất lượng cao từ thiên nhiên để nâng cao sức khỏe và sức sống.
-          </p>
-          <a href="/home/products" className="inline-block px-10 py-4 bg-white text-(--forest-green) font-bold text-lg rounded-lg hover:bg-(--cream-white) transition-colors">
-            Mua Sắm Ngay
-          </a>
-        </div>
-      </section>
+      <CTAComponents />
+
+      {/* Benefits Section */}
+      <BenefitsComponents />
     </div>
   );
 }

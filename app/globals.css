@@ -1,26 +1,99 @@
 @import "tailwindcss";
 
+/* Design System Colors */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Background */
+  --color-bg-primary: #F5F0E8;      /* Milk White — primary containers */
+  --color-bg-secondary: #FAF7F2;    /* Cream White — secondary backgrounds */
+  
+  /* Semantic */
+  --color-accent: #87A878;          /* Sage Green — focus ring, icons, tags */
+  --color-action: #2D5A27;          /* Forest Green — CTA buttons */
+  --color-action-hover: #1E3D1A;    /* Forest Green Dark — button hover */
+  
+  /* Border & Text */
+  --color-border: #D4DDC8;          /* Soft border */
+  --color-text-primary: #2C2C2C;
+  --color-text-muted: #6B7280;
+  
+  /* Feedback colors */
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+  --color-info: #3B82F6;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Typography */
+@font-face {
+  font-family: 'General Sans';
+  src: url('https://cdn.jsdelivr.net/npm/general-sans/fonts/GeneralSans-Variable.woff2') format('woff2');
+  font-weight: 400 700;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@font-face {
+  font-family: 'Satoshi';
+  src: url('https://cdn.jsdelivr.net/npm/satoshi/fonts/Satoshi-Variable.woff2') format('woff2');
+  font-weight: 400 600;
+}
+
+html {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+  background-color: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-family: 'Satoshi', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Headings */
+h1 {
+  font-family: 'General Sans', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+}
+
+h2 {
+  font-family: 'General Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+
+h3 {
+  font-family: 'General Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+}
+
+/* Base styles */
+input,
+textarea,
+select,
+button {
+  font-family: 'Satoshi', sans-serif;
+  font-size: 16px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* Smooth transitions */
+* {
+  @apply transition-colors duration-200;
 }
