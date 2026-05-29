@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useTransition, Suspense } from 'react';
+import { useState, useEffect, useTransition, Suspense, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { listProductsAction } from '@/lib/actions/product';
 import { listCategoriesAction } from '@/lib/actions/category';
@@ -9,7 +9,6 @@ import { Select } from '@/components/ui/Select';
 import { ProductCard } from '@/components/products/ProductCard';
 import { ProductCardSkeleton } from '@/components/ui/Skeleton';
 import { BenefitsComponents } from '@/app/components/Component';
-import Link from 'next/link';
 
 interface Product {
   id: string;
@@ -32,7 +31,7 @@ interface Category {
 function ProductsContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isPending,startTransition] = useTransition();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,61 +43,98 @@ function ProductsContent() {
   const [activeSearchTerm, setActiveSearchTerm] = useState('');
 
   const itemsPerPage = 12;
+  const hasInitialized = useRef(false);
+  const lastFetchKey = useRef<string>('');
+  const categoriesLoaded = useRef(false);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      // Load categories
-      const catResult = await listCategoriesAction({});
-      if (catResult.success && catResult.data) {
-        setCategories(catResult.data.categories);
-        
-        // Nếu URL có category query param (slug), tìm ID tương ứng
-        const categorySlug = searchParams.get('category');
-        if (categorySlug) {
-          const foundCategory = catResult.data.categories.find(
-            (cat: Category) => cat.slug === categorySlug
-          );
-          if (foundCategory) {
-            setSelectedCategory(foundCategory.id);
-          }
-        }
-      }
-
-      // Load products
-      const result = await listProductsAction({
-        search: activeSearchTerm || undefined,
-        category_id: selectedCategory || undefined,
-        page: currentPage,
-        limit: itemsPerPage,
-      });
-
-      if (result.success && result.data) {
-        const productsData = result.data.products as Product[];
-        const sorted = [...productsData];
-
-        // Apply sorting
-        if (sortBy === 'price-low') {
-          sorted.sort((a: Product, b: Product) => (a.sale_price || a.price) - (b.sale_price || b.price));
-        } else if (sortBy === 'price-high') {
-          sorted.sort((a: Product, b: Product) => (b.sale_price || b.price) - (a.sale_price || a.price));
-        }
-
-        setProducts(sorted);
-        setTotal(result.data.total);
-      }
-    } catch (error) {
-      console.error('Failed to load products:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, [activeSearchTerm, selectedCategory, currentPage, sortBy, searchParams]);
-
+  // Load categories ONLY once on mount
   useEffect(() => {
-    void (async () => {
-      await loadData();
-    })();
-  }, [loadData]);
+    if (categoriesLoaded.current) return;
+    categoriesLoaded.current = true;
+
+    const loadCategories = async () => {
+      try {
+        const catResult = await listCategoriesAction({});
+        if (catResult.success && catResult.data) {
+          setCategories(catResult.data.categories);
+          
+          // Nếu URL có category query param (slug), tìm ID tương ứng
+          const slug = searchParams.get('category');
+          if (slug && catResult.data.categories.length > 0) {
+            const foundCategory = catResult.data.categories.find(
+              (cat: Category) => cat.slug === slug
+            );
+            if (foundCategory) {
+              setSelectedCategory(foundCategory.id);
+              // Nếu có category từ URL, skip load products (category effect sẽ handle)
+              return;
+            }
+          }
+          // URL không có category, reset về all và trigger load products
+          setSelectedCategory('');
+        }
+      } catch (error) {
+        console.error('Failed to load categories:', error);
+      }
+    };
+
+    loadCategories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Only run once on mount
+
+  // Load products ONLY when filters change (not on category state change)
+  useEffect(() => {
+    // Nếu URL có category param, skip load products (vì category effect đã set selectedCategory)
+    const hasUrlCategory = searchParams.get('category');
+    if (hasUrlCategory && !selectedCategory) {
+      // Category vừa được set từ URL, chờ cho selectedCategory update
+      return;
+    }
+
+    // Create a key to track if this combination has been fetched
+    const fetchKey = `${activeSearchTerm}|${selectedCategory}|${currentPage}|${sortBy}`;
+    
+    // Skip if same fetch key (meaning nothing changed)
+    if (lastFetchKey.current === fetchKey && hasInitialized.current) {
+      return;
+    }
+    
+    lastFetchKey.current = fetchKey;
+
+    const loadProducts = async () => {
+      setLoading(true);
+      try {
+        const result = await listProductsAction({
+          search: activeSearchTerm || undefined,
+          category_id: selectedCategory || undefined,
+          page: currentPage,
+          limit: itemsPerPage,
+        });
+
+        if (result.success && result.data) {
+          const productsData = result.data.products as Product[];
+          const sorted = [...productsData];
+
+          // Apply sorting
+          if (sortBy === 'price-low') {
+            sorted.sort((a: Product, b: Product) => (a.sale_price || a.price) - (b.sale_price || b.price));
+          } else if (sortBy === 'price-high') {
+            sorted.sort((a: Product, b: Product) => (b.sale_price || b.price) - (a.sale_price || a.price));
+          }
+
+          setProducts(sorted);
+          setTotal(result.data.total);
+        }
+      } catch (error) {
+        console.error('Failed to load products:', error);
+      } finally {
+        setLoading(false);
+        hasInitialized.current = true;
+      }
+    };
+
+    loadProducts();
+  }, [activeSearchTerm, selectedCategory, currentPage, sortBy, searchParams]);
 
   const totalPages = Math.ceil(total / itemsPerPage);
   const categoryOptions = categories.map((cat: Category) => ({
@@ -214,7 +250,7 @@ function ProductsContent() {
                   rating={product.rating || 0}
                   reviewCount={product.reviewCount || 0}
                   stockQuantity={Number(product.stock_quantity)}
-                  onViewDetails={() => router.push(`/products/${product.slug}`)}
+                  slug={String(product.slug)}
                 />
               ))}
             </div>

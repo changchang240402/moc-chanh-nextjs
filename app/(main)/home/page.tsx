@@ -16,14 +16,10 @@ async function FeaturedProducts() {
   }
 
   const { products } = result.data;
-
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       {products.map((product: Record<string, unknown>) => (
-        <Link
-          key={String(product.id)}
-          href={`/products/${String(product.slug)}`}
-        >
+        <div key={String(product.id)}>
           <ProductCard
             productId={String(product.id)}
             name={String(product.name)}
@@ -36,8 +32,9 @@ async function FeaturedProducts() {
             reviewCount={Number(product.reviewCount) || 0}
             stockQuantity={Number(product.stock_quantity)}
             category={String(product.category_name)}
+            slug={String(product.slug)}
           />
-        </Link>
+        </div>
       ))}
     </div>
   );

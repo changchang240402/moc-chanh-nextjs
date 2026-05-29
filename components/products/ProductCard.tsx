@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { addToCartAction } from '@/lib/actions/cart';
+import Link from 'next/link';
 
 interface ProductCardProps {
   name: string;
@@ -14,6 +15,7 @@ interface ProductCardProps {
   reviewCount?: number;
   stockQuantity: number;
   badge?: string;
+  slug: string;
   onAddToCart?: () => void;
   onViewDetails?: () => void;
   onStockUpdated?: (newStock: number) => void;
@@ -32,8 +34,8 @@ export function ProductCard({
   stockQuantity,
   category,
   benefits = [],
+  slug,
   onAddToCart,
-  onViewDetails,
   onStockUpdated,
   productId,
 }: ProductCardProps) {
@@ -194,23 +196,28 @@ export function ProductCard({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex gap-2">
+        <div className="flex gap-3">
           <button
             onClick={handleAddToCart}
             disabled={isOutOfStock || isAddingToCart}
-            className="flex-1 bg-(--forest-green) hover:bg-(--sage-green) disabled:bg-gray-400 text-white font-semibold py-2 rounded-lg transition-colors duration-200"
+            className="flex-1 bg-(--forest-green) hover:bg-[#1E3D1A] disabled:bg-gray-400 text-white font-semibold py-3 rounded-lg transition-all duration-200 transform hover:scale-105 disabled:hover:scale-100 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
           >
-            {isAddingToCart ? '⏳...' : '🛒 Thêm giỏ'}
+            {isAddingToCart ? '⏳' : '🛒'}
+            <span className="ml-1">
+              {isAddingToCart ? 'Đang thêm...' : 'Thêm giỏ'}
+            </span>
           </button>
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              onViewDetails?.();
-            }}
-            className="flex-1 bg-(--soft-pale-moss) hover:bg-(--sage-green)/20 text-(--forest-green) font-semibold py-2 rounded-lg transition-colors duration-200 border border-(--input-border)"
+          <Link
+            key={String(productId)}
+            href={`/products/${String(slug)}`}
+            className="flex-1"
           >
-            Xem chi tiết
-          </button>
+            <button
+              className="w-full bg-(--soft-pale-moss) hover:bg-(--sage-green)/30 text-(--forest-green) font-semibold py-3 rounded-lg transition-all duration-200 border-2 border-(--forest-green) transform hover:scale-105 hover:shadow-md"
+            >
+              Xem chi tiết
+            </button>
+          </Link>
         </div>
       </div>
     </div>

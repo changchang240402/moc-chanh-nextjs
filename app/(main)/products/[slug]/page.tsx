@@ -534,20 +534,22 @@ export default function ProductDetailPage() {
               <div className="overflow-hidden">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   {relatedProducts.slice(carouselPage * 4, (carouselPage + 1) * 4).map((relProduct: Product) => (
-                    <Link key={relProduct.id} href={`/products/${relProduct.slug}`}>
+                    <div key={relProduct.id}>
                       <ProductCard
-                        name={relProduct.name}
-                        price={relProduct.price}
-                        salePrice={relProduct.sale_price ?? undefined}
-                        image={Array.isArray(relProduct.images) && relProduct.images.length > 0 
-                          ? relProduct.images[0] 
-                          : 'https://via.placeholder.com/300x300'}
-                        rating={relProduct.rating || 0}
-                        reviewCount={relProduct.reviewCount || 0}
-                        stockQuantity={Number(relProduct.stock_quantity)}
-                        onAddToCart={() => console.log('Add to cart')}
-                      />
-                    </Link>
+                      productId={String(relProduct.id)}
+                      name={String(relProduct.name)}
+                      price={Number(relProduct.price)}
+                      salePrice={relProduct.sale_price ? Number(relProduct.sale_price) : undefined}
+                      image={Array.isArray(relProduct.images) && relProduct.images.length > 0 
+                        ? String(relProduct.images[0]) 
+                        : 'https://via.placeholder.com/300x300'}
+                      rating={Number(relProduct.rating) || 0}
+                      reviewCount={Number(relProduct.reviewCount) || 0}
+                      stockQuantity={Number(relProduct.stock_quantity)}
+                      category={String(relProduct.category_name)}
+                      slug={String(relProduct.slug)}
+                    />
+                  </div>
                   ))}
                 </div>
               </div>
